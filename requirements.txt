@@ -1,0 +1,8 @@
+supabase
+python-dotenv
+opencv-python
+numpy
+face-recognition
+cvzone
+tkcalendar
+requests
