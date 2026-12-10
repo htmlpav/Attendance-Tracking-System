@@ -20,18 +20,18 @@ Student information and related data are stored in Supabase, while the applicati
 - **Student Management:** Stores and retrieves student information from Supabase.
 - **Adding New Students:** Allows new student records and images to be added to the system.
 - **Attendance History:** Displays previously recorded attendance through a calendar interface.
-- **Desktop GUI:** Provides an intuitive graphical interface for interacting with the application.
+- **Desktop interface:** The main window is an OpenCV window; Tkinter dialogs are used to add students, and a tkcalendar window shows attendance history.
 
 ## Technology Stack
 
 | Technology | Purpose |
 |---|---|
 | Python | Main programming language |
-| OpenCV | Image processing and video stream handling |
+| OpenCV | Image processing, video stream handling and the main application window |
 | face-recognition | Face recognition |
 | NumPy | Numerical operations and array processing |
 | Supabase | Cloud database and image storage |
-| Tkinter | Desktop graphical user interface |
+| Tkinter | Dialogs for adding students and the attendance-history calendar window |
 | tkcalendar | Calendar interface for attendance history |
 | CVZone | Additional computer vision utilities |
 
@@ -51,20 +51,21 @@ The application follows this general workflow:
 ```text
 Attendance-Tracking-System/
 │
-├── main.py                 # Main application
-├── AddDataToDataBase.py    # Database data management
+├── main.py                 # Main application (OpenCV window + Tkinter dialogs)
+├── AddDataToDataBase.py    # Uploads students from a local students.json to Supabase
 │
-├── resources/              # Interface resources
-│
-├── background.png          # Background image
-├── addstudent.png          # Add student interface image
-├── history.png             # Attendance history interface image
+├── background.png          # Background image (the app expects it at resources/background.png)
+├── addstudent.png          # "Add student" button icon
+├── history.png             # "Attendance history" button icon
+├── *.jpg                   # Screenshots of the application (test data)
 │
 ├── .env.example            # Environment configuration example
 ├── .gitignore              # Git ignored files
 ├── requirements.txt        # Python dependencies
 └── README.md               # Project documentation
 ```
+
+Not included in the repository: the `resources/` folder with the interface images, `EncodeFile.p` (face encodings) and the local `students.json` / `attendance.json` / `images/` data.
 
 ## Installation and Setup
 
@@ -110,24 +111,41 @@ SUPABASE_KEY=your-supabase-anon-key
 
 **Note:** The database schema and Storage configuration must match the queries and data structure used in the application source code.
 
-### 5. Run the Application
+The code reads and writes these `Students` columns: `id`, `name`, `major`, `starting_year`, `total_attendance`, `last_attendance_time`. Use numeric student IDs, because attendance updates convert the ID to an integer.
+
+### 5. Prepare Local Files
+
+1. Create a `resources/` folder next to `main.py` with `background.png` (the root `background.png` is the background image) and a `Modes/` subfolder with four mode images. The application loads them in filename order and uses them as: 0 idle, 1 student info, 2 attendance marked, 3 already marked (based on the code).
+2. `EncodeFile.p` must exist at startup. Create an empty one once:
+
+```bash
+python -c "import pickle; pickle.dump([[], []], open('EncodeFile.p', 'wb'))"
+```
+
+3. Add students with the "Add student" button in the application. The dialog needs a `.png` photo with a visible face.
+
+### 6. Run the Application
 
 ```bash
 python main.py
 ```
+
+Press `q` in the camera window to quit.
 
 ## Project Limitations
 
 - The original Supabase project is no longer available.
 - Running the application requires configuring a new Supabase project.
 - Face recognition accuracy depends on image quality, lighting conditions, and webcam availability.
+- `resources/` and `EncodeFile.p` are not part of the repository and must be created locally (see step 5).
+- `AddDataToDataBase.py` deletes all rows from the `Students` table before inserting the contents of the JSON file. Use it only on a database you can safely overwrite.
 - The application was developed as a research competition project and is not intended to be a production-ready system.
 
 ## Data Privacy
 
 The original student records, attendance history, face images, and serialized face encodings have intentionally been excluded from this repository to protect personal and biometric data.
 
-Only the source code and resources required to understand the project are included.
+Only the source code, interface icons and screenshots with test data are included.
 
 ## Project Background
 

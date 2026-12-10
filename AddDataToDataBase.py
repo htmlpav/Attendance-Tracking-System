@@ -2,6 +2,7 @@ from supabase import create_client, Client
 from dotenv import load_dotenv
 import json
 import os
+import sys
 
 load_dotenv()
 url = os.getenv("SUPABASE_URL")
@@ -12,7 +13,8 @@ if not url or not key:
 
 supabase: Client = create_client(url, key)
 
-with open("output\\main\\students.json", "r", encoding="utf-8") as f:
+json_path = sys.argv[1] if len(sys.argv) > 1 else "students.json"
+with open(json_path, "r", encoding="utf-8") as f:
     data = json.load(f)
 
 supabase.table("Students").delete().neq("id", 0).execute()
